@@ -16,7 +16,21 @@ Build it:
 python examples/make_aiko_voice.py voices-v1.0.bin
 ```
 
-Then use voice `aiko` with the matching language pipeline (`a`/`b`, `j`, `z`).
+With kokoro-onnx, pass the generated `voices-kokoroe.bin` and voice `aiko`.
+With the PyTorch `KPipeline`, load the vector and pass the tensor itself —
+the string `'aiko'` would make it look for `voices/aiko.pt` upstream:
+
+```python
+import numpy as np
+import torch
+from kokoro import KPipeline
+
+aiko = torch.from_numpy(np.load("aiko.npy"))
+pipeline = KPipeline(lang_code="j")  # "a"/"b" English, "j" Japanese, "z" Mandarin
+for _, _, audio in pipeline(text, voice=aiko):
+    ...
+```
+
 The speaker identity stays one vector; only G2P/pronunciation changes by language.
 This is a blend, not a clone. True cloning needs StyleTTS2 training data/code,
 because Kokoro releases no speaker encoder.
