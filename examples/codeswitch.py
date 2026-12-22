@@ -13,6 +13,7 @@ SEGMENT = re.compile(
     r"|([\u3040-\u30ff]+)"
     r"|([\u4e00-\u9fff]+)"
     r"|([A-Za-z][A-Za-z' ]*)"
+    r"|(\d+(?:[.,]\d+)*)"
     r"|(\s+|[^\w\s])",
     re.S,
 )
@@ -22,7 +23,7 @@ LANG = {"ja": "ja", "en": "en-us", "zh": "cmn", "yue": "yue"}
 def segments(text):
     out = []
     for m in SEGMENT.finditer(text):
-        tag, tagged, kana, han, latin, other = m.groups()
+        tag, tagged, kana, han, latin, digits, other = m.groups()
         if tag:
             out.append((tagged, LANG.get(tag, tag)))
         elif kana:
@@ -31,6 +32,13 @@ def segments(text):
             out.append((han, "cmn"))
         elif latin and latin.strip():
             out.append((latin.strip(), "en-us"))
+        elif digits:
+            # Numbers: keep with the previous segment's language so its G2P
+            # reads them in context; standalone numbers default to English.
+            if out:
+                out[-1] = (out[-1][0] + " " + digits, out[-1][1])
+            else:
+                out.append((digits, "en-us"))
         elif other and out:
             out[-1] = (out[-1][0] + other, out[-1][1])
     return [(t, l) for t, l in out if t.strip()]
