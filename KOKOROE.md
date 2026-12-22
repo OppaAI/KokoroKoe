@@ -26,6 +26,7 @@ import torch
 from kokoro import KPipeline
 
 aiko = torch.from_numpy(np.load("aiko.npy"))
+text = "こんにちは、わたしはアイコです。"
 pipeline = KPipeline(lang_code="j")  # "a"/"b" English, "j" Japanese, "z" Mandarin
 for _, _, audio in pipeline(text, voice=aiko):
     ...
