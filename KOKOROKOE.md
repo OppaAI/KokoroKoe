@@ -5,11 +5,28 @@ One Aiko voice profile for English and Japanese, forked from Kokoro-82M.
 ## Setup
 
 Japanese G2P needs the `misaki[ja]` extra (the package itself installs only
-`misaki[en]`) plus the full UniDic dictionary (~775MB on disk):
+`misaki[en]`) plus the full UniDic dictionary (~775MB on disk).
+
+Use Python 3.12: the `spacy` version `misaki[ja]` pulls has wheels for
+CPython 3.10-3.12 only, so Python 3.13 fails to install it.
+
+One-time setup with uv (create the venv once, not on every run):
 
 ```bash
-pip install kokoro-onnx soundfile numpy 'misaki[ja]'
-python3 -m unidic download
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install kokoro-onnx soundfile numpy 'misaki[ja]'
+python -m unidic download
+curl -L -o kokoro-v1.0.int8.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+curl -L -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+python examples/make_aiko_voice.py voices-v1.0.bin
+python examples/codeswitch.py '私はAikoです。こんにちは、Good day!'
+```
+
+Later runs only need the venv active:
+
+```bash
+source .venv/bin/activate
+python examples/codeswitch.py '私はAikoです。'
 ```
 
 ## Unified voice
