@@ -1,14 +1,23 @@
-# Kokoroe 心聲
+# Kokorokoe 心聲
 
-One Aiko voice profile for English, Japanese, and Mandarin, forked from Kokoro-82M.
+One Aiko voice profile for English and Japanese, forked from Kokoro-82M.
+
+## Setup
+
+Japanese G2P needs the `misaki[ja]` extra (the package itself installs only
+`misaki[en]`) plus the full UniDic dictionary (~775MB on disk):
+
+```bash
+pip install kokoro-onnx soundfile numpy 'misaki[ja]'
+python3 -m unidic download
+```
 
 ## Unified voice
 
 Aiko is one shared style vector, blended from the closest female voices:
 
-- `af_bella` 0.4 (English)
-- `jf_alpha` 0.4 (Japanese)
-- `zf_xiaoyi` 0.2 (Mandarin)
+- `af_bella` 0.5 (English)
+- `jf_alpha` 0.5 (Japanese)
 
 Build it:
 
@@ -16,7 +25,7 @@ Build it:
 python examples/make_aiko_voice.py voices-v1.0.bin
 ```
 
-With kokoro-onnx, pass the generated `voices-kokoroe.bin` and voice `aiko`.
+With kokoro-onnx, pass the generated `voices-kokorokoe.bin` and voice `aiko`.
 With the PyTorch `KPipeline`, load the vector and pass the tensor itself —
 the string `'aiko'` would make it look for `voices/aiko.pt` upstream:
 
@@ -27,12 +36,14 @@ from kokoro import KPipeline
 
 aiko = torch.from_numpy(np.load("aiko.npy"))
 text = "こんにちは、わたしはアイコです。"
-pipeline = KPipeline(lang_code="j")  # "a"/"b" English, "j" Japanese, "z" Mandarin
+pipeline = KPipeline(lang_code="j")  # "a"/"b" English, "j" Japanese
 for _, _, audio in pipeline(text, voice=aiko):
     ...
 ```
 
 The speaker identity stays one vector; only G2P/pronunciation changes by language.
+Mandarin (zh) is dropped so kanji never routes to Mandarin G2P; kana+kanji
+segments go to Japanese G2P (`misaki[ja]`, see `examples/codeswitch.py`).
 This is a blend, not a clone. True cloning needs StyleTTS2 training data/code,
 because Kokoro releases no speaker encoder.
 
