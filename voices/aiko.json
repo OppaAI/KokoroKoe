@@ -1,8 +1,18 @@
 {
   "name": "aiko",
   "display": "Kokoroe 心聲",
-  "languages": ["en", "ja", "zh"],
-  "blend": {"af_bella": 0.4, "jf_alpha": 0.4, "zf_xiaoyi": 0.2},
-  "shape": [510, 1, 256],
+  "languages": [
+    "en",
+    "ja"
+  ],
+  "blend": {
+    "af_bella": 0.5,
+    "jf_alpha": 0.5
+  },
+  "shape": [
+    510,
+    1,
+    256
+  ],
   "note": "One shared style vector. Language G2P still changes by pipeline lang_code."
 }
