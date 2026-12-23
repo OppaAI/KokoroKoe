@@ -1,7 +1,7 @@
-"""Build Aiko's unified Kokoroe voice from Kokoro voice tensors.
+"""Build Aiko's unified Kokorokoe voice from Kokoro voice tensors.
 
 Input: voices-v1.0.bin (kokoro-onnx release) or an .npz with the same keys.
-Output: voices-kokoroe.bin with an extra `aiko` voice, plus aiko.npy.
+Output: voices-kokorokoe.bin with an extra `aiko` voice, plus aiko.npy.
 """
 import argparse
 import numpy as np
@@ -11,7 +11,7 @@ BLEND = {"af_bella": 0.5, "jf_alpha": 0.5}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("voices", help="voices-v1.0.bin / .npz")
-    ap.add_argument("--out", default="voices-kokoroe.bin")
+    ap.add_argument("--out", default="voices-kokorokoe.bin")
     args = ap.parse_args()
     src = np.load(args.voices)
     missing = [k for k in BLEND if k not in src.files]
