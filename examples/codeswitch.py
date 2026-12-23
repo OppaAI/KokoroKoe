@@ -64,7 +64,13 @@ def phonemize(kokoro, t, lang):
             from misaki import ja
 
             _ja_g2p = ja.JAG2P()
-        return _ja_g2p(t)[0]
+        phonemes = _ja_g2p(t)[0]
+        # misaki drops sentence punctuation; keep it for pause/tone.
+        trail = t.rstrip()
+        punct = {"。": ".", "、": ",", "！": "!", "？": "?"}
+        if trail and trail[-1] in punct and not phonemes.rstrip().endswith(punct[trail[-1]]):
+            phonemes = phonemes.rstrip() + punct[trail[-1]]
+        return phonemes
     return kokoro.tokenizer.phonemize(t, lang)
 
 
