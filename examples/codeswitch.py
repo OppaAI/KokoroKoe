@@ -1,4 +1,4 @@
-"""One-pass code-switching for Kokoroe.
+"""One-pass code-switching for Kokorokoe.
 
 Split text into language segments, phonemize each segment with its own G2P,
 join the phonemes, and run the model ONCE with the shared `aiko` voice.
@@ -75,7 +75,7 @@ def phonemize(kokoro, t, lang):
 
 
 def speak_one_pass(kokoro, text, voice="aiko", speed=1.0):
-    """kokoro: kokoro_onnx.Kokoro loaded with voices-kokoroe.bin."""
+    """kokoro: kokoro_onnx.Kokoro loaded with voices-kokorokoe.bin."""
     phonemes = " ".join(phonemize(kokoro, t, lang) for t, lang in segments(text))
     if len(phonemes) > 510:
         raise ValueError(
@@ -91,8 +91,8 @@ if __name__ == "__main__":
     from kokoro_onnx import Kokoro
 
     text = sys.argv[1] if len(sys.argv) > 1 else "私はAikoです。"
-    kokoro = Kokoro("kokoro-v1.0.int8.onnx", "voices-kokoroe.bin")
+    kokoro = Kokoro("kokoro-v1.0.int8.onnx", "voices-kokorokoe.bin")
     print("segments:", segments(text))
     samples, sample_rate = speak_one_pass(kokoro, text)
-    sf.write("kokoroe-onepass.wav", samples, sample_rate)
-    print(f"wrote kokoroe-onepass.wav ({len(samples) / sample_rate:.2f}s)")
+    sf.write("kokorokoe-onepass.wav", samples, sample_rate)
+    print(f"wrote kokorokoe-onepass.wav ({len(samples) / sample_rate:.2f}s)")
