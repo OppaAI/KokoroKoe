@@ -2,6 +2,16 @@
 
 One Aiko voice profile for English and Japanese, forked from Kokoro-82M.
 
+## Setup
+
+Japanese G2P needs the `misaki[ja]` extra (the package itself installs only
+`misaki[en]`) plus the full UniDic dictionary (~775MB on disk):
+
+```bash
+pip install kokoro-onnx soundfile numpy 'misaki[ja]'
+python3 -m unidic download
+```
+
 ## Unified voice
 
 Aiko is one shared style vector, blended from the closest female voices:
