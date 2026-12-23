@@ -7,19 +7,17 @@ Gemma (or any LLM) only needs to output text; this returns one audio array.
 import re
 import unicodedata
 
-# Kana -> ja, Han -> zh (Mandarin G2P), Latin -> en. Kanji-only Japanese
-# should be written in kana or tagged explicitly, e.g. [ja]私は[/ja].
+# Kana+Kanji -> ja, Latin -> en. zh dropped: kanji must not route to Mandarin.
 SEGMENT = re.compile(
     r"\[(\w+)\](.*?)\[/\1\]"
-    r"|([\u3040-\u30ff]+)"
-    r"|([\u4e00-\u9fff\u3005]+)"
+    r"|([\u3040-\u30ff\u4e00-\u9fff\u3005]+)"
     r"|([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' ]*)"
     r"|(\d+(?:[.,]\d+)*)"
     r"|([^\W\u3040-\u30ff\u4e00-\u9fff\u3005A-Za-zÀ-ÖØ-öø-ÿ]+)"
     r"|(\s+|[^\w\s])",
     re.S,
 )
-LANG = {"ja": "ja", "en": "en-us", "zh": "cmn", "yue": "yue"}
+LANG = {"ja": "ja", "en": "en-us", "yue": "yue"}
 
 
 def segments(text):
@@ -27,13 +25,11 @@ def segments(text):
     out = []
     pending = ""
     for m in SEGMENT.finditer(text):
-        tag, tagged, kana, han, latin, digits, word, other = m.groups()
+        tag, tagged, japanese, latin, digits, word, other = m.groups()
         if tag:
             out.append((pending + tagged, LANG.get(tag, tag))); pending = ""
-        elif kana:
-            out.append((pending + kana, "ja")); pending = ""
-        elif han:
-            out.append((pending + han, "cmn")); pending = ""
+        elif japanese:
+            out.append((pending + japanese, "ja")); pending = ""
         elif latin and latin.strip():
             out.append((pending + latin.strip(), "en-us")); pending = ""
         elif digits:
@@ -58,11 +54,23 @@ def segments(text):
     return [(t, l) for t, l in out if t.strip()]
 
 
+_ja_g2p = None
+
+
+def phonemize(kokoro, t, lang):
+    global _ja_g2p
+    if lang == "ja":
+        if _ja_g2p is None:
+            from misaki import ja
+
+            _ja_g2p = ja.JAG2P()
+        return _ja_g2p(t)[0]
+    return kokoro.tokenizer.phonemize(t, lang)
+
+
 def speak_one_pass(kokoro, text, voice="aiko", speed=1.0):
     """kokoro: kokoro_onnx.Kokoro loaded with voices-kokoroe.bin."""
-    phonemes = " ".join(
-        kokoro.tokenizer.phonemize(t, lang) for t, lang in segments(text)
-    )
+    phonemes = " ".join(phonemize(kokoro, t, lang) for t, lang in segments(text))
     if len(phonemes) > 510:
         raise ValueError(
             f"{len(phonemes)} phonemes exceeds the 510 single-run limit; "
@@ -76,7 +84,7 @@ if __name__ == "__main__":
     import soundfile as sf
     from kokoro_onnx import Kokoro
 
-    text = sys.argv[1] if len(sys.argv) > 1 else "わたしは Aiko, 你好"
+    text = sys.argv[1] if len(sys.argv) > 1 else "私はAikoです。"
     kokoro = Kokoro("kokoro-v1.0.int8.onnx", "voices-kokoroe.bin")
     print("segments:", segments(text))
     samples, sample_rate = speak_one_pass(kokoro, text)
