@@ -6,7 +6,7 @@ Output: voices-kokoroe.bin with an extra `aiko` voice, plus aiko.npy.
 import argparse
 import numpy as np
 
-BLEND = {"af_bella": 0.4, "jf_alpha": 0.4, "zf_xiaoyi": 0.2}
+BLEND = {"af_bella": 0.5, "jf_alpha": 0.5}
 
 def main():
     ap = argparse.ArgumentParser()
